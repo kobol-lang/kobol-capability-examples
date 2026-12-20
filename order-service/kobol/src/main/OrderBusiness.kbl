@@ -1,0 +1,28 @@
+PROGRAM OrderBusiness
+  VERSION "0.1.6"
+
+MODULE demo.orders.business:
+  EXPORT PROCEDURE ValidateOrder
+  EXPORT PROCEDURE OrderTotal
+END-MODULE
+
+EXPORT PROCEDURE ValidateOrder USING customer-id : TEXT, sku : TEXT, quantity : INTEGER, unit-price-cents : INTEGER:
+  VALIDATE customer-id:
+    MUST NOT BE NULL FAIL-MSG "customerId is required."
+    MUST NOT BE EMPTY FAIL-MSG "customerId is required."
+  VALIDATE sku:
+    MUST NOT BE NULL FAIL-MSG "sku is required."
+    MUST NOT BE EMPTY FAIL-MSG "sku is required."
+  VALIDATE quantity:
+    MUST BE > 0 FAIL-MSG "quantity must be greater than zero."
+  VALIDATE unit-price-cents:
+    MUST BE >= 0 FAIL-MSG "unitPriceCents must not be negative."
+END-PROCEDURE
+
+EXPORT PROCEDURE OrderTotal USING quantity : INTEGER, unit-price-cents : INTEGER RETURNING INTEGER:
+  PERFORM ValidateOrder USING "customer-1", "SKU-1", quantity, unit-price-cents
+  IF unit-price-cents > 9223372036854775807 / quantity:
+    RAISE APPLICATION-ERROR "Order total exceeds the supported range"
+  END-IF
+  RETURN unit-price-cents * quantity
+END-PROCEDURE

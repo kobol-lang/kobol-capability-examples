@@ -1,0 +1,16 @@
+[project]
+name = "kobol-order-service"
+version = "0.1.6-SNAPSHOT"
+description = "Kobol-first business logic for the order service capability example"
+main = "kobol-order-service"
+
+[build]
+source-dir = "src/main"
+test-dir = "src/test"
+output-dir = "build"
+java-target = "21"
+fat-jar = true
+
+[dependencies]
+# Gradle resolves and copies runtimeClasspath into lib/ before compilation.
+# Keep this project on the same dependency graph as the Java launcher.

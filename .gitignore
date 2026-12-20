@@ -1,0 +1,12 @@
+build/
+.gradle/
+out/
+coverage/
+.idea/
+.vscode/
+.env
+.env.*
+*.pem
+*.p12
+*.jks
+*.log

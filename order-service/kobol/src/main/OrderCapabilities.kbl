@@ -1,0 +1,38 @@
+PROGRAM OrderCapabilities
+  VERSION "0.1.6"
+
+MODULE demo.orders.capabilities:
+  EXPORT PROCEDURE ObserveOrderAcceptance
+  EXPORT PROCEDURE PersistOrder
+  EXPORT PROCEDURE PublishOrder
+END-MODULE
+
+IMPORT java.time.Instant
+IMPORT java.util.UUID
+IMPORT org.kobol_lang.data.OutboxMessage
+IMPORT org.kobol_lang.data.OutboxStore
+IMPORT org.kobol_lang.data.TransactionRuntime
+IMPORT org.kobol_lang.data.jdbc.JdbcOperations
+IMPORT org.kobol_lang.messaging.MessageEnvelope
+IMPORT org.kobol_lang.messaging.MessagePublisher
+IMPORT org.kobol_lang.observe.Meter
+IMPORT org.kobol_lang.observe.Tracer
+EXPORT PROCEDURE ObserveOrderAcceptance USING tracer : Tracer, meter : Meter:
+  WITH OPERATION "orders.create" USING tracer:
+    RECORD METRIC "orders.accepted" ADD 1
+      USING meter DESCRIPTION "Orders accepted"
+  END-OPERATION
+END-PROCEDURE
+
+EXPORT PROCEDURE PersistOrder USING transactions : TransactionRuntime, operations : JdbcOperations, outbox : OutboxStore, order-id : UUID, customer-id : TEXT, sku : TEXT, quantity : INTEGER, unit-price-cents : INTEGER, total-cents : INTEGER, created-at : Instant, outbox-message : OutboxMessage:
+  TRANSACTION USING transactions AS unit:
+    CALL operations.update USING unit, "INSERT INTO orders (id, customer_id, sku, quantity, unit_price_cents, total_cents, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)", order-id, customer-id, sku, quantity, unit-price-cents, total-cents, created-at
+    CALL outbox.append USING unit, outbox-message
+  END-TRANSACTION
+END-PROCEDURE
+
+EXPORT PROCEDURE PublishOrder USING transactions : TransactionRuntime, publisher : MessagePublisher, envelope : MessageEnvelope:
+  TRANSACTION USING transactions AS unit:
+    PUBLISH envelope USING publisher
+  END-TRANSACTION
+END-PROCEDURE

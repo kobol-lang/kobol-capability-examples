@@ -1,0 +1,48 @@
+[versions]
+kobol = "0.1.6-SNAPSHOT"
+jackson = "2.23.0"
+flyway = "13.14.0"
+postgresql = "42.7.15"
+otel = "1.69.0"
+slf4j = "2.0.20"
+h2 = "2.5.252"
+junit = "6.1.3"
+testcontainers = "2.0.5"
+
+[libraries]
+kobol-compiler = { module = "org.kobol-lang:compiler", version.ref = "kobol" }
+kobol-runtime = { module = "org.kobol-lang:runtime", version.ref = "kobol" }
+kobol-data-core = { module = "org.kobol-lang.data:kobol-data-core", version.ref = "kobol" }
+kobol-data-jdbc = { module = "org.kobol-lang.data:kobol-data-jdbc", version.ref = "kobol" }
+kobol-data-pool = { module = "org.kobol-lang.data:kobol-data-pool", version.ref = "kobol" }
+kobol-data-messaging = { module = "org.kobol-lang.data:kobol-data-messaging", version.ref = "kobol" }
+kobol-data-rabbitmq = { module = "org.kobol-lang.data:kobol-data-rabbitmq", version.ref = "kobol" }
+kobol-observe-core = { module = "org.kobol-lang.observe:kobol-observe-core", version.ref = "kobol" }
+kobol-observe-otel = { module = "org.kobol-lang.observe:kobol-observe-otel", version.ref = "kobol" }
+kobol-api-security = { module = "org.kobol-lang.api:kobol-api-security", version.ref = "kobol" }
+kobol-api-openapi = { module = "org.kobol-lang.api:kobol-api-openapi", version.ref = "kobol" }
+kobol-resilience-core = { module = "org.kobol-lang.resilience:kobol-resilience-core", version.ref = "kobol" }
+kobol-resilience4j = { module = "org.kobol-lang.resilience:kobol-resilience4j", version.ref = "kobol" }
+
+jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson" }
+jackson-jsr310 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-jsr310", version.ref = "jackson" }
+flyway-core = { module = "org.flywaydb:flyway-core", version.ref = "flyway" }
+flyway-postgresql = { module = "org.flywaydb:flyway-database-postgresql", version.ref = "flyway" }
+postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
+slf4j-simple = { module = "org.slf4j:slf4j-simple", version.ref = "slf4j" }
+h2 = { module = "com.h2database:h2", version.ref = "h2" }
+
+otel-bom = { module = "io.opentelemetry:opentelemetry-bom", version.ref = "otel" }
+otel-sdk = { module = "io.opentelemetry:opentelemetry-sdk" }
+otel-exporter-logging = { module = "io.opentelemetry:opentelemetry-exporter-logging" }
+otel-sdk-testing = { module = "io.opentelemetry:opentelemetry-sdk-testing" }
+
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+
+testcontainers-bom = { module = "org.testcontainers:testcontainers-bom", version.ref = "testcontainers" }
+testcontainers = { module = "org.testcontainers:testcontainers" }
+testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql" }
+testcontainers-rabbitmq = { module = "org.testcontainers:testcontainers-rabbitmq" }
+testcontainers-junit = { module = "org.testcontainers:testcontainers-junit-jupiter" }

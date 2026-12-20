@@ -1,0 +1,69 @@
+PROGRAM AdapterFactory
+  VERSION "0.1.6"
+
+MODULE demo.orders.adapters:
+  EXPORT PROCEDURE CreatePool
+  EXPORT PROCEDURE CreateTransactions
+  EXPORT PROCEDURE CreateOperations
+  EXPORT PROCEDURE CreateOutbox
+  EXPORT PROCEDURE CreateInbox
+  EXPORT PROCEDURE CreateRabbitSettings
+  EXPORT PROCEDURE CreateRabbitPublisher
+  EXPORT PROCEDURE CreateRabbitConsumer
+  EXPORT PROCEDURE CreateOutboxRelay
+END-MODULE
+
+IMPORT org.kobol_lang.data.TransactionRuntime
+IMPORT org.kobol_lang.data.jdbc.KobolJdbcData
+IMPORT org.kobol_lang.data.jdbc.JdbcInboxStore
+IMPORT org.kobol_lang.data.jdbc.JdbcOperations
+IMPORT org.kobol_lang.data.jdbc.JdbcOutboxRelay
+IMPORT org.kobol_lang.data.jdbc.JdbcOutboxStore
+IMPORT org.kobol_lang.data.jdbc.JdbcTransactionManager
+IMPORT org.kobol_lang.data.jdbc.OutboxRelaySettings
+IMPORT org.kobol_lang.data.pool.HikariDataSourceProvider
+IMPORT org.kobol_lang.data.pool.KobolDataPool
+IMPORT org.kobol_lang.messaging.rabbitmq.RabbitMqConnectionSettings
+IMPORT org.kobol_lang.messaging.rabbitmq.KobolRabbitMq
+IMPORT org.kobol_lang.messaging.rabbitmq.RabbitMqConsumer
+IMPORT org.kobol_lang.messaging.rabbitmq.RabbitMqOutboxDispatcher
+IMPORT org.kobol_lang.messaging.rabbitmq.RabbitMqPublisher
+IMPORT org.kobol_lang.messaging.rabbitmq.RabbitMqSettings
+IMPORT org.kobol_lang.messaging.rabbitmq.RabbitMqTopology
+
+EXPORT PROCEDURE CreatePool USING jdbc-url : TEXT, username : TEXT, password : TEXT, pool-name : TEXT, maximum-pool-size : INTEGER RETURNING HikariDataSourceProvider:
+  RETURN CALL KobolDataPool.create USING jdbc-url, username, password, pool-name, maximum-pool-size
+END-PROCEDURE
+
+EXPORT PROCEDURE CreateTransactions USING data-source : HikariDataSourceProvider RETURNING TransactionRuntime:
+  RETURN CALL KobolJdbcData.transactions USING data-source
+END-PROCEDURE
+
+EXPORT PROCEDURE CreateOperations RETURNING JdbcOperations:
+  RETURN CALL KobolJdbcData.operations
+END-PROCEDURE
+
+EXPORT PROCEDURE CreateOutbox RETURNING JdbcOutboxStore:
+  RETURN CALL KobolJdbcData.outbox
+END-PROCEDURE
+
+EXPORT PROCEDURE CreateInbox RETURNING JdbcInboxStore:
+  RETURN CALL KobolJdbcData.inbox
+END-PROCEDURE
+
+EXPORT PROCEDURE CreateRabbitSettings USING amqp-uri : TEXT, queue : TEXT, exchange : TEXT, routing-key : TEXT, prefetch : INTEGER, concurrency : INTEGER RETURNING RabbitMqSettings:
+  RETURN CALL KobolRabbitMq.settings USING amqp-uri, queue, exchange, routing-key, prefetch, concurrency
+END-PROCEDURE
+
+EXPORT PROCEDURE CreateRabbitPublisher USING settings : RabbitMqSettings RETURNING RabbitMqPublisher:
+  RETURN CALL KobolRabbitMq.publisher USING settings
+END-PROCEDURE
+
+EXPORT PROCEDURE CreateRabbitConsumer USING settings : RabbitMqSettings RETURNING RabbitMqConsumer:
+  RETURN CALL KobolRabbitMq.consumer USING settings
+END-PROCEDURE
+
+EXPORT PROCEDURE CreateOutboxRelay USING transactions : TransactionRuntime, outbox : JdbcOutboxStore, publisher : RabbitMqPublisher RETURNING JdbcOutboxRelay:
+  LET dispatcher = CALL KobolRabbitMq.outboxDispatcher USING publisher
+  RETURN CALL KobolJdbcData.relay USING transactions, outbox, dispatcher
+END-PROCEDURE

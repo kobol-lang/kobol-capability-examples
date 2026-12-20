@@ -1,0 +1,26 @@
+PROGRAM order-business-tests
+  VERSION "0.1.6"
+
+IMPORT demo.orders.business AS Orders
+
+TEST "calculates a valid order total":
+  LET total : INTEGER = 0
+  COMPUTE total = Orders.OrderTotal(2, 1250)
+  ASSERT total = 2500
+END-TEST
+
+TEST "rejects an empty customer identifier":
+  ASSERT RAISES KobolValidationError: PERFORM Orders.ValidateOrder USING "", "SKU-1", 1, 10
+END-TEST
+
+TEST "rejects a zero quantity":
+  ASSERT RAISES KobolValidationError: PERFORM Orders.ValidateOrder USING "customer-1", "SKU-1", 0, 10
+END-TEST
+
+TEST "rejects a negative unit price":
+  ASSERT RAISES KobolValidationError: PERFORM Orders.ValidateOrder USING "customer-1", "SKU-1", 1, -1
+END-TEST
+
+TEST "rejects total overflow":
+  ASSERT RAISES ApplicationError: PERFORM Orders.OrderTotal USING 2, 9223372036854775807
+END-TEST
