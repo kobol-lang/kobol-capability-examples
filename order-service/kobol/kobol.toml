@@ -1,6 +1,6 @@
 [project]
 name = "kobol-order-service"
-version = "0.1.6-SNAPSHOT"
+version = "0.1.6"
 description = "Kobol-first business logic for the order service capability example"
 main = "kobol-order-service"
 

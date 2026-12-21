@@ -1,5 +1,5 @@
 [versions]
-kobol = "0.1.6-SNAPSHOT"
+kobol = "0.1.6"
 jackson = "2.23.0"
 flyway = "13.14.0"
 postgresql = "42.7.15"

@@ -56,7 +56,7 @@ The application has one production path:
 ### Build
 
 The build targets Java 21 and fails on lint warnings. It resolves
-`org.kobol-lang.*:0.1.6-SNAPSHOT` from Central Snapshots, without sibling
+`org.kobol-lang.*:0.1.6` from Maven Central, without sibling
 builds or Maven Local:
 
 ```text
@@ -150,7 +150,7 @@ the order total, and catch `KobolValidationError` failures.
 | Adapter construction executes as Kobol | `AdapterFactory.kbl` calls module-owned plain-language facades for pool, JDBC, and RabbitMQ |
 | Capability verbs lower to JVM code | `OrderCapabilities.kbl` compiles `WITH OPERATION`, `RECORD METRIC`, `TRANSACTION`, and `PUBLISH` |
 | Runs without Spring | No Spring dependency; JDK HTTP server, JDK service wiring, Flyway and Jackson only |
-| Independent module release gates | Data, observe, API, and resilience publish `0.1.6-SNAPSHOT` separately and are consumed as artifacts |
+| Independent module release gates | Data, observe, API, and resilience publish `0.1.6` separately and are consumed as artifacts |
 
 ### Limits
 
