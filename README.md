@@ -1,7 +1,11 @@
-# kobol-capability-examples
+<p align="center">
+  <img src="https://raw.githubusercontent.com/kobol-lang/kobol/main/assets/logo.svg" alt="Kobol" width="120">
+</p>
+
+<h1 align="center">Kobol Capability Examples</h1>
 
 Runnable reference applications for the enterprise capability plan. Each
-application uses published `org.kobol_lang.*` artifacts, not project sources, so it
+application uses published `org.kobol-lang.*` artifacts, not project sources, so it
 proves the released contracts and adapters work together.
 
 ## First slice: order service
@@ -38,7 +42,7 @@ The application has one production path:
   adapter construction, and capability orchestration.
 - Kobol calls `kobol-crypto-pqc-bc` through typed native crypto expressions for a hybrid
   X25519 + ML-KEM-768 authenticated envelope example. The high-level path uses
-  named keys and `HYBRID_REQUIRED`; Kobol does not receive key material.
+  named keys and `REQUIRE-HYBRID`; Kobol does not receive key material.
   Rotation keeps old envelopes readable and records no secret in audit events.
 - Standard and Compact examples prove `CLASSICAL` and `HYBRID-PQC` native
   routes, managed file key storage, and automatic sensitive field protection.
