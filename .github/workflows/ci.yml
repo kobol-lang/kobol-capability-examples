@@ -21,9 +21,15 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: |
-            21
-            8
+          java-version: "8"
+          cache: gradle
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
           cache: gradle
       - name: Build and test
+        env:
+          GRADLE_OPTS: >-
+            -Dorg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64,JAVA_HOME_21_X64
         run: ./gradlew build --refresh-dependencies --console=plain --no-daemon
