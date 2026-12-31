@@ -10,6 +10,9 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
     repositories {
+        if (System.getenv("KOBOL_USE_MAVEN_LOCAL") == "true") {
+            mavenLocal()
+        }
         maven {
             name = "CentralSnapshots"
             url = uri("https://central.sonatype.com/repository/maven-snapshots/")
@@ -23,4 +26,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "kobol-capability-examples"
 
-include("order-service")
+include(
+    "order-service",
+    "compact-crypto",
+)

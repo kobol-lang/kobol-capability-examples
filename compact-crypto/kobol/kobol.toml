@@ -1,0 +1,14 @@
+[project]
+name = "kobol-compact-crypto"
+version = "0.1.7"
+description = "Kobol Compact named-key hybrid crypto example"
+main = "CompactCrypto"
+
+[build]
+source-dir = "src/main"
+output-dir = "build"
+java-target = "8"
+fat-jar = true
+
+[dependencies]
+# Gradle copies the shared runtime classpath into lib/.

@@ -1,5 +1,8 @@
 [versions]
-kobol = "0.1.6"
+kobol = "0.1.7"
+crypto = "0.1.7"
+compiler = "0.1.7"
+data = "0.1.7"
 jackson = "2.23.0"
 flyway = "13.14.0"
 postgresql = "42.7.15"
@@ -7,22 +10,24 @@ otel = "1.69.0"
 slf4j = "2.0.20"
 h2 = "2.5.252"
 junit = "6.1.3"
+junit5 = "5.14.5"
 testcontainers = "2.0.5"
 
 [libraries]
-kobol-compiler = { module = "org.kobol-lang:compiler", version.ref = "kobol" }
-kobol-runtime = { module = "org.kobol-lang:runtime", version.ref = "kobol" }
-kobol-data-core = { module = "org.kobol-lang.data:kobol-data-core", version.ref = "kobol" }
-kobol-data-jdbc = { module = "org.kobol-lang.data:kobol-data-jdbc", version.ref = "kobol" }
-kobol-data-pool = { module = "org.kobol-lang.data:kobol-data-pool", version.ref = "kobol" }
-kobol-data-messaging = { module = "org.kobol-lang.data:kobol-data-messaging", version.ref = "kobol" }
-kobol-data-rabbitmq = { module = "org.kobol-lang.data:kobol-data-rabbitmq", version.ref = "kobol" }
+kobol-compiler = { module = "org.kobol-lang:compiler", version.ref = "compiler" }
+kobol-runtime = { module = "org.kobol-lang:runtime", version.ref = "compiler" }
+kobol-data-core = { module = "org.kobol-lang.data:kobol-data-core", version.ref = "data" }
+kobol-data-jdbc = { module = "org.kobol-lang.data:kobol-data-jdbc", version.ref = "data" }
+kobol-data-pool = { module = "org.kobol-lang.data:kobol-data-pool", version.ref = "data" }
+kobol-data-messaging = { module = "org.kobol-lang.data:kobol-data-messaging", version.ref = "data" }
+kobol-data-rabbitmq = { module = "org.kobol-lang.data:kobol-data-rabbitmq", version.ref = "data" }
 kobol-observe-core = { module = "org.kobol-lang.observe:kobol-observe-core", version.ref = "kobol" }
 kobol-observe-otel = { module = "org.kobol-lang.observe:kobol-observe-otel", version.ref = "kobol" }
 kobol-api-security = { module = "org.kobol-lang.api:kobol-api-security", version.ref = "kobol" }
 kobol-api-openapi = { module = "org.kobol-lang.api:kobol-api-openapi", version.ref = "kobol" }
 kobol-resilience-core = { module = "org.kobol-lang.resilience:kobol-resilience-core", version.ref = "kobol" }
 kobol-resilience4j = { module = "org.kobol-lang.resilience:kobol-resilience4j", version.ref = "kobol" }
+kobol-crypto-pqc-bc = { module = "org.kobol-lang.crypto:kobol-crypto-pqc-bc", version.ref = "crypto" }
 
 jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson" }
 jackson-jsr310 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-jsr310", version.ref = "jackson" }
@@ -40,6 +45,8 @@ otel-sdk-testing = { module = "io.opentelemetry:opentelemetry-sdk-testing" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+junit5-bom = { module = "org.junit:junit-bom", version.ref = "junit5" }
+junit5-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 
 testcontainers-bom = { module = "org.testcontainers:testcontainers-bom", version.ref = "testcontainers" }
 testcontainers = { module = "org.testcontainers:testcontainers" }

@@ -1,5 +1,9 @@
 package org.kobol_lang.examples.orders;
 
+import org.kobol_lang.crypto.KobolCrypto;
+import org.kobol_lang.crypto.KobolSigning;
+import org.kobol_lang.data.UnitOfWork;
+import org.kobol_lang.data.jdbc.JdbcOperations;
 import org.kobol_lang.data.TransactionRuntime;
 import org.kobol_lang.data.jdbc.JdbcInboxStore;
 import org.kobol_lang.data.jdbc.JdbcOutboxRelay;
@@ -69,6 +73,145 @@ final class KobolAdapterBridge {
         RabbitMqPublisher publisher
     ) {
         return invoke("createoutboxrelay", JdbcOutboxRelay.class, transactions, outbox, publisher);
+    }
+
+    static KobolCrypto crypto() {
+        return invoke("createcrypto", KobolCrypto.class);
+    }
+
+    static String createCryptoKey(KobolCrypto crypto, String keyName) {
+        return invoke("createcryptokey", String.class, crypto, keyName);
+    }
+
+    static String rotateCryptoKey(KobolCrypto crypto, String keyName) {
+        return invoke("rotatecryptokey", String.class, crypto, keyName);
+    }
+
+    static String encryptNative(String keyName, String plaintext, String purpose) {
+        return invoke("encryptnative", String.class, keyName, plaintext, purpose);
+    }
+
+    static String decryptNative(String keyName, String envelope, String purpose) {
+        return invoke("decryptnative", String.class, keyName, envelope, purpose);
+    }
+
+    static String encryptClassical(String keyName, String plaintext, String purpose) {
+        return invoke("encryptclassical", String.class, keyName, plaintext, purpose);
+    }
+
+    static String decryptClassical(String keyName, String envelope, String purpose) {
+        return invoke("decryptclassical", String.class, keyName, envelope, purpose);
+    }
+
+    static String encryptPqcOnly(String keyName, String plaintext, String purpose) {
+        return invoke("encryptpqconly", String.class, keyName, plaintext, purpose);
+    }
+
+    static String decryptPqcOnly(String keyName, String envelope, String purpose) {
+        return invoke("decryptpqconly", String.class, keyName, envelope, purpose);
+    }
+
+    static byte[] encryptNativeBytes(
+        String keyName,
+        byte[] plaintext,
+        String purpose
+    ) {
+        return invoke("encryptnativebytes", byte[].class, keyName, plaintext, purpose);
+    }
+
+    static byte[] decryptNativeBytes(
+        String keyName,
+        byte[] envelope,
+        String purpose
+    ) {
+        return invoke("decryptnativebytes", byte[].class, keyName, envelope, purpose);
+    }
+
+    static void encryptNativeFile(
+        String keyName,
+        String inputPath,
+        String outputPath,
+        String purpose
+    ) {
+        invokeVoid("encryptnativefile", keyName, inputPath, outputPath, purpose);
+    }
+
+    static void decryptNativeFile(
+        String keyName,
+        String inputPath,
+        String outputPath,
+        String purpose
+    ) {
+        invokeVoid("decryptnativefile", keyName, inputPath, outputPath, purpose);
+    }
+
+    static Object sensitiveCustomer(String secret) {
+        return invoke("createsensitivecustomer", Object.class, secret);
+    }
+
+    static void writeSensitiveCustomer(Object customer) {
+        invokeVoid("writesensitivecustomer", customer);
+    }
+
+    static Object readSensitiveCustomer() {
+        return invoke("readsensitivecustomer", Object.class);
+    }
+
+    static void writeSensitiveCustomerDb(
+        JdbcOperations operations,
+        UnitOfWork unitOfWork,
+        Object customer
+    ) {
+        invokeVoid(
+            "writesensitivecustomerdb",
+            operations,
+            unitOfWork,
+            customer
+        );
+    }
+
+    static Object legacySensitiveCustomer(String secret) {
+        return invoke("createlegacysensitivecustomer", Object.class, secret);
+    }
+
+    static KobolSigning signing() {
+        return invoke("createsigning", KobolSigning.class);
+    }
+
+    static String signDocument(
+        KobolSigning signing,
+        String keyName,
+        String content,
+        String purpose
+    ) {
+        return invoke(
+            "signdocument",
+            String.class,
+            signing,
+            keyName,
+            content,
+            purpose
+        );
+    }
+
+    static boolean verifyDocument(
+        String keyName,
+        String content,
+        String signature,
+        String purpose
+    ) {
+        return invoke(
+            "verifydocument",
+            Boolean.class,
+            keyName,
+            content,
+            signature,
+            purpose
+        );
+    }
+
+    private static void invokeVoid(String methodName, Object... arguments) {
+        invoke(methodName, Void.class, arguments);
     }
 
     @SuppressWarnings("unchecked")

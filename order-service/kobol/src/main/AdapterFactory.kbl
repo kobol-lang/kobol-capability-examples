@@ -1,5 +1,5 @@
 PROGRAM AdapterFactory
-  VERSION "0.1.6"
+  VERSION "0.1.7"
 
 MODULE demo.orders.adapters:
   EXPORT PROCEDURE CreatePool
@@ -11,9 +11,40 @@ MODULE demo.orders.adapters:
   EXPORT PROCEDURE CreateRabbitPublisher
   EXPORT PROCEDURE CreateRabbitConsumer
   EXPORT PROCEDURE CreateOutboxRelay
+  EXPORT PROCEDURE CreateCrypto
+  EXPORT PROCEDURE CreateCryptoKey
+  EXPORT PROCEDURE RotateCryptoKey
+  EXPORT PROCEDURE EncryptNative
+  EXPORT PROCEDURE DecryptNative
+  EXPORT PROCEDURE EncryptClassical
+  EXPORT PROCEDURE DecryptClassical
+  EXPORT PROCEDURE EncryptPqcOnly
+  EXPORT PROCEDURE DecryptPqcOnly
+  EXPORT PROCEDURE EncryptNativeBytes
+  EXPORT PROCEDURE DecryptNativeBytes
+  EXPORT PROCEDURE EncryptNativeFile
+  EXPORT PROCEDURE DecryptNativeFile
+  EXPORT PROCEDURE CreateSensitiveCustomer
+  EXPORT PROCEDURE WriteSensitiveCustomer
+  EXPORT PROCEDURE ReadSensitiveCustomer
+  EXPORT PROCEDURE WriteSensitiveCustomerDb
+  EXPORT PROCEDURE CreateLegacySensitiveCustomer
+  EXPORT PROCEDURE CreateSigning
+  EXPORT PROCEDURE SignDocument
+  EXPORT PROCEDURE VerifyDocument
 END-MODULE
 
+RECORD SensitiveCustomer:
+  secret : TEXT SENSITIVE ENCRYPTED USING MECHANISM HYBRID-PQC POLICY REQUIRE-HYBRID KEY "orders-sensitive-key" PURPOSE "orders:customer-secret"
+
+FILES:
+  SensitiveCustomerFile AS SEQUENTIAL TEXT RECORD SensitiveCustomer
+
+RECORD LegacySensitiveCustomer:
+  secret : TEXT SENSITIVE ENCRYPTED USING AES-256-GCM KEY legacy-key
+
 IMPORT org.kobol_lang.data.TransactionRuntime
+IMPORT org.kobol_lang.data.UnitOfWork
 IMPORT org.kobol_lang.data.jdbc.KobolJdbcData
 IMPORT org.kobol_lang.data.jdbc.JdbcInboxStore
 IMPORT org.kobol_lang.data.jdbc.JdbcOperations
@@ -30,6 +61,10 @@ IMPORT org.kobol_lang.messaging.rabbitmq.RabbitMqOutboxDispatcher
 IMPORT org.kobol_lang.messaging.rabbitmq.RabbitMqPublisher
 IMPORT org.kobol_lang.messaging.rabbitmq.RabbitMqSettings
 IMPORT org.kobol_lang.messaging.rabbitmq.RabbitMqTopology
+IMPORT org.kobol_lang.crypto.KobolCrypto
+IMPORT org.kobol_lang.crypto.KobolSigning
+IMPORT org.kobol_lang.crypto.pqc.bc.KobolPqcOnly
+IMPORT org.kobol_lang.crypto.pqc.bc.KobolHybridPqc
 
 EXPORT PROCEDURE CreatePool USING jdbc-url : TEXT, username : TEXT, password : TEXT, pool-name : TEXT, maximum-pool-size : INTEGER RETURNING HikariDataSourceProvider:
   RETURN CALL KobolDataPool.create USING jdbc-url, username, password, pool-name, maximum-pool-size
@@ -66,4 +101,95 @@ END-PROCEDURE
 EXPORT PROCEDURE CreateOutboxRelay USING transactions : TransactionRuntime, outbox : JdbcOutboxStore, publisher : RabbitMqPublisher RETURNING JdbcOutboxRelay:
   LET dispatcher = CALL KobolRabbitMq.outboxDispatcher USING publisher
   RETURN CALL KobolJdbcData.relay USING transactions, outbox, dispatcher
+END-PROCEDURE
+
+EXPORT PROCEDURE CreateCrypto RETURNING KobolCrypto:
+  RETURN CALL KobolHybridPqc.memory
+END-PROCEDURE
+
+EXPORT PROCEDURE CreateCryptoKey USING crypto : KobolCrypto, key-name : TEXT RETURNING TEXT:
+  CALL crypto.createKey USING key-name
+  RETURN key-name
+END-PROCEDURE
+
+EXPORT PROCEDURE RotateCryptoKey USING crypto : KobolCrypto, key-name : TEXT RETURNING TEXT:
+  RETURN CALL crypto.rotateKey USING key-name
+END-PROCEDURE
+
+EXPORT PROCEDURE EncryptNative USING key-name : TEXT, plaintext : TEXT, purpose : TEXT RETURNING TEXT:
+  RETURN ENCRYPT plaintext USING KEY key-name MECHANISM HYBRID-PQC POLICY REQUIRE-HYBRID PURPOSE purpose
+END-PROCEDURE
+
+EXPORT PROCEDURE DecryptNative USING key-name : TEXT, envelope : TEXT, purpose : TEXT RETURNING TEXT:
+  RETURN DECRYPT envelope USING KEY key-name MECHANISM HYBRID-PQC POLICY REQUIRE-HYBRID PURPOSE purpose
+END-PROCEDURE
+
+EXPORT PROCEDURE EncryptClassical USING key-name : TEXT, plaintext : TEXT, purpose : TEXT RETURNING TEXT:
+  RETURN ENCRYPT plaintext USING KEY key-name MECHANISM CLASSICAL POLICY REQUIRE-CLASSICAL PURPOSE purpose
+END-PROCEDURE
+
+EXPORT PROCEDURE DecryptClassical USING key-name : TEXT, envelope : TEXT, purpose : TEXT RETURNING TEXT:
+  RETURN DECRYPT envelope USING KEY key-name MECHANISM CLASSICAL POLICY REQUIRE-CLASSICAL PURPOSE purpose
+END-PROCEDURE
+
+EXPORT PROCEDURE EncryptPqcOnly USING key-name : TEXT, plaintext : TEXT, purpose : TEXT RETURNING TEXT:
+  RETURN ENCRYPT plaintext USING KEY key-name MECHANISM PQC-ONLY POLICY REQUIRE-PQC PURPOSE purpose
+END-PROCEDURE
+
+EXPORT PROCEDURE DecryptPqcOnly USING key-name : TEXT, envelope : TEXT, purpose : TEXT RETURNING TEXT:
+  RETURN DECRYPT envelope USING KEY key-name MECHANISM PQC-ONLY POLICY REQUIRE-PQC PURPOSE purpose
+END-PROCEDURE
+
+EXPORT PROCEDURE EncryptNativeBytes USING key-name : TEXT, plaintext : BYTES, purpose : TEXT RETURNING BYTES:
+  RETURN ENCRYPT plaintext USING KEY key-name MECHANISM HYBRID-PQC POLICY REQUIRE-HYBRID PURPOSE purpose
+END-PROCEDURE
+
+EXPORT PROCEDURE DecryptNativeBytes USING key-name : TEXT, envelope : BYTES, purpose : TEXT RETURNING BYTES:
+  RETURN DECRYPT envelope USING KEY key-name MECHANISM HYBRID-PQC POLICY REQUIRE-HYBRID PURPOSE purpose
+END-PROCEDURE
+
+EXPORT PROCEDURE EncryptNativeFile USING key-name : TEXT, input-path : TEXT, output-path : TEXT, purpose : TEXT:
+  ENCRYPT FILE input-path USING KEY key-name MECHANISM HYBRID-PQC POLICY REQUIRE-HYBRID PURPOSE purpose TO output-path
+END-PROCEDURE
+
+EXPORT PROCEDURE DecryptNativeFile USING key-name : TEXT, input-path : TEXT, output-path : TEXT, purpose : TEXT:
+  DECRYPT FILE input-path USING KEY key-name MECHANISM HYBRID-PQC POLICY REQUIRE-HYBRID PURPOSE purpose TO output-path
+END-PROCEDURE
+
+EXPORT PROCEDURE CreateSensitiveCustomer USING secret : TEXT RETURNING SensitiveCustomer:
+  RETURN SensitiveCustomer { secret: secret }
+END-PROCEDURE
+
+EXPORT PROCEDURE WriteSensitiveCustomer USING customer : SensitiveCustomer:
+  OPEN SensitiveCustomerFile FOR OUTPUT
+  WRITE SensitiveCustomerFile FROM customer
+  CLOSE SensitiveCustomerFile
+END-PROCEDURE
+
+EXPORT PROCEDURE ReadSensitiveCustomer RETURNING SensitiveCustomer:
+  FOR EACH customer IN SensitiveCustomerFile:
+    RETURN customer
+  END-FOR
+  RETURN SensitiveCustomer { secret: "" }
+END-PROCEDURE
+
+EXPORT PROCEDURE WriteSensitiveCustomerDb USING operations : JdbcOperations, unit : UnitOfWork, customer : SensitiveCustomer:
+  CALL operations.updateRecord USING unit, "INSERT INTO sensitive_values(secret) VALUES (?)", customer
+END-PROCEDURE
+
+EXPORT PROCEDURE CreateLegacySensitiveCustomer USING secret : TEXT RETURNING LegacySensitiveCustomer:
+  RETURN LegacySensitiveCustomer { secret: secret }
+END-PROCEDURE
+
+EXPORT PROCEDURE CreateSigning RETURNING KobolSigning:
+  RETURN CALL KobolHybridPqc.signing
+END-PROCEDURE
+
+EXPORT PROCEDURE SignDocument USING signing : KobolSigning, key-name : TEXT, content : TEXT, purpose : TEXT RETURNING TEXT:
+  CALL signing.createKey USING key-name
+  RETURN SIGN DOCUMENT content USING KEY key-name PURPOSE purpose
+END-PROCEDURE
+
+EXPORT PROCEDURE VerifyDocument USING key-name : TEXT, content : TEXT, signature : TEXT, purpose : TEXT RETURNING BOOLEAN:
+  RETURN VERIFY DOCUMENT content SIGNATURE signature USING KEY key-name PURPOSE purpose
 END-PROCEDURE

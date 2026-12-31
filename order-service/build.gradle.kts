@@ -33,6 +33,7 @@ dependencies {
     implementation(libs.kobol.api.openapi)
     implementation(libs.kobol.resilience.core)
     implementation(libs.kobol.resilience4j)
+    implementation(libs.kobol.crypto.pqc.bc)
 
     implementation(platform(libs.otel.bom))
     implementation(libs.otel.sdk)

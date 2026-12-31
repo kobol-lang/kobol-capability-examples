@@ -9,6 +9,9 @@ proves the released contracts and adapters work together.
 The `order-service` module implements the plan's first end-to-end slice without
 Spring:
 
+The `compact-crypto` module separately proves that the named-key `PROTECT` and
+`OPEN` facade compiles with Kobol Compact Java 8 and runs on Java 8 and 17.
+
 ```text
 POST /orders
   -> CORS policy + optional JWT bearer auth/scope guard
@@ -33,6 +36,14 @@ The application has one production path:
   exceptions for the HTTP contract.
 - Kobol owns validation, total calculation, atomic order insert, outbox append,
   adapter construction, and capability orchestration.
+- Kobol calls `kobol-crypto-pqc-bc` through typed native crypto expressions for a hybrid
+  X25519 + ML-KEM-768 authenticated envelope example. The high-level path uses
+  named keys and `HYBRID_REQUIRED`; Kobol does not receive key material.
+  Rotation keeps old envelopes readable and records no secret in audit events.
+- Standard and Compact examples prove `CLASSICAL` and `HYBRID-PQC` native
+  routes, managed file key storage, and automatic sensitive field protection.
+- Examples prove ML-KEM `PQC-ONLY`, ECDSA+ML-DSA document signing, managed key
+  reopen, rotation semantics, and wrong-document verification failure.
 - Capability vendor adapters stay in `kobol-data-pool`, `kobol-data-jdbc`, and
   `kobol-data-rabbitmq`. Each library owns its plain-language facade.
 - Gradle resolves the Java dependency graph once and gives the same jars to
@@ -55,12 +66,14 @@ The application has one production path:
 
 ### Build
 
-The build targets Java 21 and fails on lint warnings. It resolves
-`org.kobol-lang.*:0.1.6` from Maven Central, without sibling
-builds or Maven Local:
+The build targets Java 21 and fails on lint warnings. Release builds resolve
+all `org.kobol-lang.*` artifacts at `0.1.7` from Maven Central, without sibling
+builds or Maven Local. Pre-release local integration can opt into Maven Local with
+`KOBOL_USE_MAVEN_LOCAL=true`:
 
 ```text
 ./gradlew :order-service:build
+./gradlew :compact-crypto:check
 ```
 
 ### Run
@@ -150,7 +163,8 @@ the order total, and catch `KobolValidationError` failures.
 | Adapter construction executes as Kobol | `AdapterFactory.kbl` calls module-owned plain-language facades for pool, JDBC, and RabbitMQ |
 | Capability verbs lower to JVM code | `OrderCapabilities.kbl` compiles `WITH OPERATION`, `RECORD METRIC`, `TRANSACTION`, and `PUBLISH` |
 | Runs without Spring | No Spring dependency; JDK HTTP server, JDK service wiring, Flyway and Jackson only |
-| Independent module release gates | Data, observe, API, and resilience publish `0.1.6` separately and are consumed as artifacts |
+| Independent module release gates | Core, crypto, data, observe, API, and resilience use explicit compatible release lines |
+| Hybrid encryption uses simple Kobol interop | `AdapterFactory.kbl` calls `KobolHybridPqc`; no raw provider or byte-array type enters Kobol |
 
 ### Limits
 

@@ -1,0 +1,55 @@
+PROGRAM NativeCapabilityProof
+  VERSION "0.1.7"
+
+MODULE demo.orders.native-capabilities:
+  EXPORT PROCEDURE StoreOrder
+  EXPORT PROCEDURE ProtectOrderRequest
+  EXPORT PROCEDURE ObserveOrderService
+  EXPORT PROCEDURE ProtectOrderPayment
+END-MODULE
+
+IMPORT org.kobol_lang.api.security.SecurityPrincipal
+IMPORT org.kobol_lang.api.security.CorsPolicy
+IMPORT org.kobol_lang.api.security.CorsRequest
+IMPORT org.kobol_lang.api.security.CorsDecision
+IMPORT org.kobol_lang.data.AggregateStore
+IMPORT org.kobol_lang.observe.AuditEvent
+IMPORT org.kobol_lang.observe.AuditSink
+IMPORT org.kobol_lang.observe.HealthRegistry
+IMPORT org.kobol_lang.observe.HealthReport
+IMPORT org.kobol_lang.resilience.BulkheadPolicy
+IMPORT org.kobol_lang.resilience.CircuitBreakerPolicy
+IMPORT org.kobol_lang.resilience.Resilience
+
+RECORD StoredOrder:
+  id : INTEGER
+  revision : INTEGER
+END-RECORD
+
+EXPORT PROCEDURE StoreOrder USING store : AggregateStore, order : StoredOrder, expected-version : INTEGER RETURNING StoredOrder:
+  SAVE RECORD order USING store GIVING saved-order
+  FIND RECORD order.id USING store GIVING found-order
+  DELETE RECORD order.id USING store VERSION expected-version
+  RETURN saved-order
+END-PROCEDURE
+
+EXPORT PROCEDURE ProtectOrderRequest USING principal : SecurityPrincipal, cors-request : CorsRequest, cors-policy : CorsPolicy, cors-decision : CorsDecision RETURNING CorsDecision:
+  REQUIRE SCOPE "orders:read" USING principal
+  CHECK CORS cors-request USING cors-policy GIVING cors-decision
+  RETURN cors-decision
+END-PROCEDURE
+
+EXPORT PROCEDURE ObserveOrderService USING health-registry : HealthRegistry, audit-event : AuditEvent, audit-sink : AuditSink, health-report : HealthReport RETURNING HealthReport:
+  CHECK HEALTH USING health-registry GIVING health-report
+  WRITE AUDIT audit-event USING audit-sink
+  RETURN health-report
+END-PROCEDURE
+
+EXPORT PROCEDURE ProtectOrderPayment USING resilience : Resilience, bulkhead-policy : BulkheadPolicy, breaker-policy : CircuitBreakerPolicy:
+  WITH BULKHEAD "orders.payment-capacity" USING resilience POLICY bulkhead-policy:
+    DISPLAY "payment capacity acquired"
+  END-BULKHEAD
+  WITH CIRCUIT BREAKER "orders.payment-provider" USING resilience POLICY breaker-policy:
+    DISPLAY "payment provider permitted"
+  END-CIRCUIT
+END-PROCEDURE
